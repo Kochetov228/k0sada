@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ru" data-mode="dark" data-theme="k0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0F">
+<title>K0SADA</title>
+<style>
+:root{
+  --bg:#0B0B0F; --surface:#14141B; --surface2:#1C1C25; --surface3:#24242F;
+  --text:#EDEDF2; --muted:#9A9AA8; --border:rgba(255,255,255,.08);
+  --accent:#7C5CFF; --accent2:#B15CFF; --on-accent:#fff;
+  --danger:#FF5C6C; --ok:#2ED47A;
+  --r-lg:22px; --r-md:16px; --r-sm:12px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+html[data-mode="light"]{
+  --bg:#F5F5FA; --surface:#FFFFFF; --surface2:#EFEFF6; --surface3:#E6E6F0;
+  --text:#121218; --muted:#6B6B80; --border:rgba(10,10,20,.08);
+  --shadow:0 10px 30px rgba(20,20,50,.10);
+}
+html[data-theme="ocean"]{ --accent:#2E9BFF; --accent2:#22D3EE; }
+html[data-theme="forest"]{ --accent:#1FBE8B; --accent2:#8BE04A; }
+html[data-theme="sunset"]{ --accent:#FF6B4A; --accent2:#FFB020; }
+html[data-theme="mono"]{ --accent:#8E8E99; --accent2:#C9C9D4; }
+html[data-theme="neon"]{ --accent:#FF2D95; --accent2:#B6FF3C; }
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:15px; line-height:1.5; overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+.hidden{display:none !important}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto;position:relative}
+
+/* top bar */
+#topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{
+  width:38px;height:38px;border-radius:13px;flex:0 0 auto;
+  display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.5px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 40%,transparent);
+}
+.bname{font-weight:700;letter-spacing:.02em;font-size:15px}
+.bsub{font-size:11px;color:var(--muted);margin-top:-2px}
+.topactions{display:flex;gap:8px}
+.iconbtn{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:var(--surface2);border:1px solid var(--border);color:var(--text);
+}
+.iconbtn:active{transform:scale(.95)}
+.iconbtn svg{width:19px;height:19px}
+
+/* views */
+.view{flex:1;display:flex;flex-direction:column;min-height:0}
+#view-chat{padding-bottom:0}
+
+/* messages */
+.messages{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.messages::-webkit-scrollbar{width:0}
+.msg{display:flex;gap:10px;max-width:100%;animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.user{flex-direction:row-reverse}
+.avatar{
+  width:30px;height:30px;border-radius:10px;flex:0 0 auto;margin-top:2px;
+  display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+}
+.bubble{
+  padding:11px 14px;border-radius:18px;max-width:82%;min-width:40px;
+  background:var(--surface);border:1px solid var(--border);overflow-wrap:anywhere;
+}
+.msg.user .bubble{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);
+  border:0;border-bottom-right-radius:6px;
+}
+.msg.ai .bubble{border-bottom-left-radius:6px}
+.bubble p{margin:0 0 8px}
+.bubble p:last-child{margin-bottom:0}
+.bubble h1,.bubble h2,.bubble h3{margin:10px 0 6px;line-height:1.25}
+.bubble h1{font-size:19px}.bubble h2{font-size:17px}.bubble h3{font-size:15.5px}
+.bubble ul,.bubble ol{margin:6px 0;padding-left:20px}
+.bubble li{margin:2px 0}
+.bubble a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.bubble code{background:var(--surface3);padding:2px 5px;border-radius:6px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.bubble pre{background:#0c0c12;color:#e6e6f0;border-radius:12px;padding:10px 12px;overflow-x:auto;margin:8px 0;position:relative}
+html[data-mode="light"] .bubble pre{background:#191922;color:#eaeaf4}
+.bubble pre code{background:none;padding:0;white-space:pre}
+.bubble blockquote{margin:8px 0;padding:2px 0 2px 10px;border-left:3px solid var(--accent);color:var(--muted)}
+.bubble hr{border:0;border-top:1px solid var(--border);margin:10px 0}
+.msg.user .bubble a{color:#fff;border-bottom-color:rgba(255,255,255,.5)}
+.msg.user .bubble code{background:rgba(0,0,0,.18)}
+
+.typing{display:inline-flex;gap:4px;padding:4px 2px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+.reasoning{margin:2px 0 8px;border-left:2px solid var(--border);padding-left:10px;color:var(--muted);font-size:13.5px}
+.reasoning summary{cursor:pointer;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;opacity:.8;list-style:none}
+.reasoning summary::-webkit-details-marker{display:none}
+.reasoning summary::before{content:"▸ ";color:var(--accent)}
+.reasoning[open] summary::before{content:"▾ "}
+.reasoning .rtext{white-space:pre-wrap;margin-top:6px;max-height:220px;overflow:auto}
+
+.sources{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.sources::-webkit-scrollbar{display:none}
+.src{
+  display:flex;align-items:center;gap:7px;flex:0 0 auto;max-width:210px;
+  padding:6px 10px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);
+  font-size:12px;color:var(--muted);text-decoration:none;
+}
+.src b{width:17px;height:17px;border-radius:5px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-size:9px;flex:0 0 auto}
+.src span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.msg-actions{display:flex;gap:6px;margin-top:6px}
+.msg-actions button{font-size:11.5px;color:var(--muted);padding:4px 8px;border-radius:8px;background:var(--surface2)}
+.msg-actions button:active{transform:scale(.96)}
+
+.searchbar{
+  position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,transparent);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+}
+.composer{
+  background:var(--surface2);border:1px solid var(--border);border-radius:24px;
+  padding:6px 6px 6px 6px;box-shadow:var(--shadow);
+}
+.composer:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.inputrow{display:flex;align-items:flex-end;gap:6px}
+.tool{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;color:var(--muted);
+}
+.tool svg{width:20px;height:20px}
+.tool.on{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+#input{
+  flex:1;border:0;background:none;outline:none;resize:none;padding:9px 2px 9px 4px;
+  max-height:132px;min-height:38px;line-height:1.4;
+}
+#input::placeholder{color:var(--muted)}
+.send{
+  width:38px;height:38px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  transition:transform .15s,opacity .15s;
+}
+.send svg{width:19px;height:19px}
+.send:disabled{opacity:.45}
+.send:active{transform:scale(.93)}
+.hint{display:flex;justify-content:center;gap:6px;font-size:10.5px;color:var(--muted);padding:6px 0 0;letter-spacing:.02em}
+.hint b{font-weight:600;color:color-mix(in srgb,var(--text) 65%,var(--muted))}
+.searchpill{
+  display:flex;align-items:center;gap:8px;margin:0 auto 8px;width:fit-content;
+  padding:7px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);
+  font-size:12px;color:var(--muted);box-shadow:var(--shadow);
+}
+.searchpill .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.8)}}
+
+/* empty state */
+#view-chat.no-history .messages{display:none}
+.empty{flex:1;padding:22px 18px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.empty .biglogo{
+  width:66px;height:66px;border-radius:22px;display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 14px 34px color-mix(in srgb,var(--accent) 38%,transparent);margin-bottom:8px;
+}
+.empty h1{font-size:21px;margin:0;letter-spacing:-.01em}
+.empty p{margin:0;color:var(--muted);font-size:13.5px;max-width:300px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{
+  padding:9px 13px;border-radius:14px;background:var(--surface);border:1px solid var(--border);
+  font-size:13px;color:var(--text);text-align:left;
+}
+.chip:active{transform:scale(.97);background:var(--surface2)}
+
+/* tabbar */
+#tabbar{
+  display:flex;justify-content:space-around;align-items:center;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(12px);
+}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);padding:6px 16px;border-radius:14px}
+.tab svg{width:22px;height:22px}
+.tab.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.tab.active span{font-weight:600}
+
+/* settings */
+#view-settings{overflow-y:auto;padding:16px 14px calc(20px + env(safe-area-inset-bottom))}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.settings-head h2{font-size:19px;margin:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.card .row:last-child{border-bottom:0;padding-bottom:0}
+.card .row:first-of-type{padding-top:2px}
+.label{font-size:14px}
+.sublabel{font-size:11.5px;color:var(--muted);margin-top:2px;max-width:210px}
+.field{margin-top:10px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.input{
+  width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  padding:11px 12px;outline:none;font-size:14px;
+}
+.input:focus{border-color:color-mix(in srgb,var(--accent) 60%,var(--border))}
+.inputwrap{position:relative}
+.inputwrap .input{padding-right:44px}
+.eye{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.switch{width:46px;height:27px;border-radius:999px;background:var(--surface3);position:relative;transition:background .2s;flex:0 0 auto}
+.switch::after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch.on{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.switch.on::after{transform:translateX(19px)}
+select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.themes{display:flex;gap:10px;padding:14px 0 4px;flex-wrap:wrap}
+.theme{
+  width:34px;height:34px;border-radius:50%;position:relative;border:2px solid transparent;
+  transition:transform .15s;
+}
+.theme:active{transform:scale(.94)}
+.theme.sel{border-color:var(--text)}
+.theme.sel::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:3px;margin-top:8px}
+.seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:12.5px;color:var(--muted)}
+.seg button.sel{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+.btn{
+  width:100%;padding:12px;border-radius:13px;background:var(--surface2);border:1px solid var(--border);
+  font-size:14px;margin-top:10px;
+}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;font-weight:600}
+.btn:active{transform:scale(.985)}
+.note{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:8px}
+.about{text-align:center;color:var(--muted);font-size:11.5px;padding:6px 0 0}
+.about b{color:var(--text)}
+
+/* games */
+#view-games{overflow-y:auto;padding:16px 14px calc(20px + env(safe-area-inset-bottom))}
+.games-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game-card{
+  border-radius:var(--r-lg);padding:14px;min-height:132px;position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;text-align:left;
+}
+.game-card .gt{font-weight:700;font-size:15px}
+.game-card .gs{font-size:11.5px;color:var(--muted);margin-top:2px}
+.game-card .thumb{position:absolute;right:-10px;top:-10px;width:92px;height:92px;opacity:.18;border-radius:28px;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.game-card .best{font-size:11px;color:var(--accent);font-weight:600;margin-top:10px}
+#gameOverlay{position:fixed;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom))}
+.game-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.game-top h3{margin:0;font-size:17px}
+.game-stats{display:flex;gap:10px;justify-content:center;margin:6px 0 10px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 14px;text-align:center;min-width:78px}
+.stat b{display:block;font-size:17px}
+.stat span{font-size:10.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+canvas{background:var(--surface);border-radius:18px;border:1px solid var(--border);touch-action:none;display:block;margin:0 auto}
+.g2048{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;background:var(--surface2);padding:8px;border-radius:18px;position:relative;aspect-ratio:1;width:100%;max-width:360px;margin:0 auto;touch-action:none}
+#tiles{position:absolute;inset:0;pointer-events:none}
+.cell{background:color-mix(in srgb,var(--surface) 70%,transparent);border-radius:10px}
+.tile{position:absolute;border-radius:10px;display:grid;place-items:center;font-weight:800;transition:left .1s ease,top .1s ease;color:#fff}
+.tile.s2{background:#3a3a48}.tile.s4{background:#4a4a5e}.tile.s8{background:#6c5ce7}
+.tile.s16{background:#7c5cff}.tile.s32{background:#9b5cff}.tile.s64{background:#b15cff}
+.tile.s128{background:#2e9bff}.tile.s256{background:#22d3ee;color:#04222a}
+.tile.s512{background:#1fbe8b;color:#03231b}.tile.s1024{background:#8be04a;color:#12240a}
+.tile.s2048{background:linear-gradient(135deg,#ffd166,#ff8a3d);color:#3a1c00}
+.react-zone{position:relative;flex:1;border-radius:20px;background:var(--surface);border:1px solid var(--border);overflow:hidden;min-height:300px;display:flex;flex-direction:column}
+.target{position:absolute;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  transform:translate(-50%,-50%);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 50%,transparent);animation:pop .15s}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:8px;justify-content:center;margin-top:14px}
+.dpad button{background:var(--surface);border:1px solid var(--border);border-radius:14px;font-size:20px;display:grid;place-items:center}
+.dpad button:active{background:var(--surface2)}
+.game-center{display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:center;flex:1;text-align:center}
+.overlay-msg{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px 22px;max-width:300px;box-shadow:var(--shadow)}
+.overlay-msg h4{margin:0 0 6px;font-size:17px}
+.overlay-msg p{margin:0 0 12px;color:var(--muted);font-size:13px}
+
+@media (min-width:600px){ body{font-size:15.5px} .bubble{max-width:74%} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <div class="logo">K0</div>
+      <div>
+        <div class="bname">K0SADA</div>
+        <div class="bsub" id="modelChip">DeepSeek Chat</div>
+      </div>
+    </div>
+    <div class="topactions">
+      <button class="iconbtn" id="btnNew" aria-label="Новый чат">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- CHAT -->
+  <main class="view" id="view-chat">
+    <div class="messages" id="messages"></div>
+    <div class="empty" id="empty">
+      <div class="biglogo">K0</div>
+      <h1>Привет, K0SADA</h1>
+      <p>Спроси что угодно — я умею искать в интернете и отвечать со ссылками на источники.</p>
+      <div class="chips" id="chips">
+        <button class="chip" data-q="Что важного произошло в мире за последние сутки?">Что нового в мире?</button>
+        <button class="chip" data-q="Сравни iPhone 17 и Pixel 10: камеры, батарея, цена">Сравни два флагмана</button>
+        <button class="chip" data-q="Составь план на день: 3 рабочие задачи и 1 отдых">План на день</button>
+        <button class="chip" data-q="Объясни простыми словами, как работают квантовые компьютеры">Квантовые биты</button>
+      </div>
+    </div>
+    <div class="searchbar">
+      <div class="searchpill hidden" id="searchPill"><span class="dot"></span> Ищу в интернете…</div>
+      <div class="composer">
+        <div class="inputrow">
+          <button class="tool" id="btnSearch" aria-label="Поиск в интернете">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+          </button>
+          <textarea id="input" rows="1" placeholder="Спроси K0SADA…"></textarea>
+          <button class="send" id="btnSend" aria-label="Отправить">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="hint"><b>DeepSeek</b><span>·</span><span id="searchHint">поиск выключен</span></div>
+    </div>
+  </main>
+
+  <!-- GAMES -->
+  <main class="view hidden" id="view-games">
+    <div class="games-head" style="margin-bottom:14px">
+      <h2 style="margin:0 0 4px;font-size:19px">Перерыв</h2>
+      <div style="color:var(--muted);font-size:13px">Три быстрые игры на пару минут</div>
+    </div>
+    <div class="games-grid">
+      <button class="game-card" data-game="snake">
+        <div class="thumb"></div>
+        <div><div class="gt">Змейка</div><div class="gs">Собирай точки, не кусай себя</div></div>
+        <div class="best" id="bestSnake">Рекорд: 0</div>
+      </button>
+      <button class="game-card" data-game="g2048">
+        <div class="thumb"></div>
+        <div><div class="gt">2048</div><div class="gs">Доведи плитку до 2048</div></div>
+        <div class="best" id="best2048">Рекорд: 0</div>
+      </button>
+      <button class="game-card" data-game="react">
+        <div class="thumb"></div>
+        <div><div class="gt">Реакция</div><div class="gs">Успей тапнуть по цели</div></div>
+        <div class="best" id="bestReact">Лучшее: —</div>
+      </button>
+    </div>
+  </main>
+
+  <!-- SETTINGS -->
+  <main class="view hidden" id="view-settings">
+    <div class="settings-head"><h2>Настройки</h2><div class="logo" style="width:34px;height:34px;font-size:13px;border-radius:11px">K0</div></div>
+
+    <div class="card">
+      <h3>Подключение</h3>
+      <div class="field">
+        <label>DeepSeek API key</label>
+        <div class="inputwrap">
+          <input class="input" id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+          <button class="eye" id="eyeKey" aria-label="Показать ключ">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Модель</label>
+        <select class="input" id="model">
+          <option value="deepseek-chat">deepseek-chat — быстрая</option>
+          <option value="deepseek-reasoner">deepseek-reasoner — с размышлениями</option>
+        </select>
+      </div>
+      <button class="btn" id="btnCheckKey">Проверить ключ</button>
+      <div class="note" id="keyStatus">Ключ хранится только на телефоне.</div>
+    </div>
+
+    <div class="card">
+      <h3>Веб-поиск</h3>
+      <div class="row">
+        <div><div class="label">Искать в интернете</div><div class="sublabel">По умолчанию для каждого запроса</div></div>
+        <button class="switch" id="swSearch" aria-label="Поиск"></button>
+      </div>
+      <div class="field">
+        <label>Tavily API key — необязательно</label>
+        <input class="input" id="tavilyKey" type="password" placeholder="tvly-..." autocomplete="off" spellcheck="false">
+      </div>
+      <div class="note">Без ключа Tavily поиск идёт через DuckDuckGo — бесплатно, но без гарантий. Tavily: 1000 запросов в месяц бесплатно.</div>
+    </div>
+
+    <div class="card">
+      <h3>Вид</h3>
+      <div class="label" style="margin-top:6px">Тема</div>
+      <div class="themes" id="themes">
+        <button class="theme" data-theme="k0" style="background:linear-gradient(135deg,#7C5CFF,#B15CFF)"></button>
+        <button class="theme" data-theme="ocean" style="background:linear-gradient(135deg,#2E9BFF,#22D3EE)"></button>
+        <button class="theme" data-theme="forest" style="background:linear-gradient(135deg,#1FBE8B,#8BE04A)"></button>
+        <button class="theme" data-theme="sunset" style="background:linear-gradient(135deg,#FF6B4A,#FFB020)"></button>
+        <button class="theme" data-theme="mono" style="background:linear-gradient(135deg,#8E8E99,#C9C9D4)"></button>
+        <button class="theme" data-theme="neon" style="background:linear-gradient(135deg,#FF2D95,#B6FF3C)"></button>
+      </div>
+      <div class="label" style="margin-top:12px">Оформление</div>
+      <div class="seg" id="modes">
+        <button data-mode="system">Система</button>
+        <button data-mode="light">Светлая</button>
+        <button data-mode="dark">Тёмная</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Данные</h3>
+      <button class="btn" id="btnClearChat">Очистить историю чата</button>
+      <button class="btn" id="btnClearAll" style="color:var(--danger)">Сбросить всё</button>
+    </div>
+
+    <div class="about">K0SADA · <b>v1.0</b><br>Сделано для <b>K0SADA</b></div>
+  </main>
+
+  <nav id="tabbar">
+    <button class="tab active" data-tab="chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg>
+      <span>Чат</span>
+    </button>
+    <button class="tab" data-tab="games">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 12h4M10 10v4M16 11h.01M18 13h.01"/></svg>
+      <span>Игры</span>
+    </button>
+    <button class="tab" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>Настройки</span>
+    </button>
+  </nav>
+</div>
+
+<div id="gameOverlay" class="hidden">
+  <div class="game-top">
+    <button class="iconbtn" id="gameBack" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <h3 id="gameTitle">Игра</h3>
+    <div style="width:38px"></div>
+  </div>
+  <div id="gameBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+</div>
+
+<script>
+/* ============================ core ============================ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const DEFAULTS = { apiKey:'', model:'deepseek-chat', tavily:'', search:true, theme:'k0', mode:'system' };
+const S = Object.assign({}, DEFAULTS, LS.get('k0.settings', {}));
+let HIST = LS.get('k0.chat', []);
+let BUSY = false;
+let ABORT = null;
+
+function saveSettings(){ LS.set('k0.settings', S); }
+function saveHist(){ LS.set('k0.chat', HIST.slice(-60)); }
+
+/* ============================ theme ============================ */
+const mq = window.matchMedia('(prefers-color-scheme: light)');
+function applyTheme(){
+  const mode = S.mode === 'system' ? (mq.matches ? 'light' : 'dark') : S.mode;
+  document.documentElement.dataset.mode = mode;
+  document.documentElement.dataset.theme = S.theme;
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0B0B0F';
+}
+mq.addEventListener('change', () => { if (S.mode === 'system') applyTheme(); });
+
+/* ============================ http bridge ============================ */
+function nativeAvailable(){ return !!(window.K0 && window.K0.http); }
+
+const HTTP_CB = {};
+let httpSeq = 0;
+
+function http(url, headers, body){
+  return new Promise((resolve, reject) => {
+    if (nativeAvailable()) {
+      const id = 'h' + (++httpSeq);
+      HTTP_CB[id] = { resolve, reject };
+      try { K0.http(url, JSON.stringify(headers || {}), body == null ? '' : body, id); }
+      catch (e) { delete HTTP_CB[id]; reject(e); }
+    } else {
+      fetch(url, { method: body == null ? 'GET' : 'POST', headers: headers || {}, body: body == null ? undefined : body })
+        .then(r => r.text().then(t => ({ status: r.status, text: t })))
+        .then(({status, text}) => status >= 200 && status < 300 ? resolve(text) : reject(new Error('HTTP ' + status + ': ' + text.slice(0, 300))))
+        .catch(reject);
+    }
+  });
+}
+window.__res = function(id, status, text){
+  const h = HTTP_CB[id]; if (!h) return; delete HTTP_CB[id];
+  if (status >= 200 && status < 300) h.resolve(text);
+  else h.reject(new Error('HTTP ' + status + ': ' + String(text).slice(0, 400)));
+};
+window.__fail = function(id, msg){
+  const h = HTTP_CB[id]; if (!h) return; delete HTTP_CB[id];
+  h.reject(new Error(msg || 'network error'));
+};
+
+const STREAMS = {};
+let streamSeq = 0;
+
+function stream(url, headers, body, onLine, onDone){
+  const id = 's' + (++streamSeq);
+  const ctl = { onLine, onDone, finished:false };
+  STREAMS[id] = ctl;
+  ABORT = () => { ctl.finished = true; try{ onDone(new Error('aborted')); }catch(e){} };
+  if (nativeAvailable()) {
+    try { K0.stream(url, JSON.stringify(headers || {}), body, id); }
+    catch (e) { delete STREAMS[id]; onDone(e); }
+  } else {
+    fetch(url, { method:'POST', headers: headers, body })
+      .then(async r => {
+        if (!r.ok) { const t = await r.text(); throw new Error('HTTP ' + r.status + ': ' + t.slice(0,300)); }
+        const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
+        while (true) {
+          const { value, done } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream:true });
+          let i;
+          while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).replace(/\r$/, ''); buf = buf.slice(i + 1); onLine(line); }
+        }
+        if (buf) onLine(buf);
+        onDone(null);
+      })
+      .catch(onDone);
+  }
+  return id;
+}
+window.__chunk = function(id, line){
+  const c = STREAMS[id]; if (!c || c.finished) return;
+  try { c.onLine(line); } catch(e) { console.error(e); }
+};
+window.__done = function(id, err){
+  const c = STREAMS[id]; if (!c || c.finished) return;
+  c.finished = true; delete STREAMS[id];
+  try { c.onDone(err ? new Error(err) : null); } catch(e) { console.error(e); }
+};
+window.__back = function(){
+  if (!$('#gameOverlay').classList.contains('hidden')) { closeGame(); return true; }
+  if (!['chat'].includes(currentTab)) { switchTab('chat'); return true; }
+  return false;
+};
+
+/* ============================ markdown ============================ */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function md(src){
+  const blocks = String(src).split(/```/);
+  let out = '';
+  blocks.forEach((part, idx) => {
+    if (idx % 2 === 1) {
+      const nl = part.indexOf('\n');
+      const lang = nl >= 0 ? part.slice(0, nl).trim() : '';
+      const code = nl >= 0 ? part.slice(nl + 1) : part;
+      out += '<pre data-lang="' + esc(lang) + '"><code>' + esc(code.replace(/\n$/, '')) + '</code></pre>';
+    } else {
+      out += mdInline(part);
+    }
+  });
+  return out;
+}
+
+function mdInline(text){
+  let s = esc(text);
+  s = s.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
+       .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
+       .replace(/^#\s+(.+)$/gm, '<h1>$1</h1>')
+       .replace(/^&gt;\s?(.+)$/gm, '<blockquote>$1</blockquote>')
+       .replace(/^(?:---|\*\*\*|___)$/gm, '<hr>');
+  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+  s = s.replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<i>$2</i>');
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+  s = s.replace(/(^|[\s>])(https?:\/\/[^\s<>"]+)/g, '$1<a href="$2" target="_blank" rel="noreferrer">$2</a>');
+
+  const lines = s.split('\n');
+  let html = '', list = null;
+  const closeList = () => { if (list) { html += '</' + list + '>'; list = null; } };
+  for (let raw of lines) {
+    const line = raw.trim();
+    if (!line) { closeList(); continue; }
+    let m;
+    if ((m = line.match(/^[-*]\s+(.+)$/))) {
+      if (list !== 'ul') { closeList(); html += '<ul>'; list = 'ul'; }
+      html += '<li>' + m[1] + '</li>'; continue;
+    }
+    if ((m = line.match(/^\d+[.)]\s+(.+)$/))) {
+      if (list !== 'ol') { closeList(); html += '<ol>'; list = 'ol'; }
+      html += '<li>' + m[1] + '</li>'; continue;
+    }
+    closeList();
+    if (/^<(h1|h2|h3|blockquote|hr|pre)/.test(line)) html += line;
+    else html += '<p>' + line + '</p>';
+  }
+  closeList();
+  return html;
+}
+
+/* ============================ chat UI ============================ */
+const msgsEl = $('#messages');
+const emptyEl = $('#empty');
+
+function scrollBottom(force){
+  if (force) msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function renderAll(){
+  msgsEl.innerHTML = '';
+  $('#view-chat').classList.toggle('no-history', !HIST.length);
+  if (!HIST.length) { emptyEl.classList.remove('hidden'); return; }
+  emptyEl.classList.add('hidden');
+  HIST.forEach(m => appendMsgEl(m.role, m.content, false));
+  scrollBottom(true);
+}
+
+function appendMsgEl(role, content, animate=true){
+  emptyEl.classList.add('hidden');
+  $('#view-chat').classList.remove('no-history');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + (role === 'user' ? 'user' : 'ai');
+  if (!animate) wrap.style.animation = 'none';
+
+  if (role !== 'user') {
+    const av = document.createElement('div'); av.className = 'avatar'; av.textContent = 'K0';
+    wrap.appendChild(av);
+  }
+  const holder = document.createElement('div');
+  holder.style.minWidth = '0';
+  holder.style.maxWidth = role === 'user' ? '84%' : '88%';
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  b.innerHTML = md(content);
+  holder.appendChild(b);
+  wrap.appendChild(holder);
+  msgsEl.appendChild(wrap);
+  scrollBottom(true);
+  return { wrap, holder, bubble: b };
+}
+
+function addSources(holder, sources){
+  if (!sources || !sources.length) return;
+  const row = document.createElement('div');
+  row.className = 'sources';
+  sources.forEach((s, i) => {
+    const a = document.createElement('a');
+    a.className = 'src'; a.href = s.url; a.target = '_blank'; a.rel = 'noreferrer';
+    a.innerHTML = '<b>' + (i + 1) + '</b><span>' + esc(s.title || s.url) + '</span>';
+    row.appendChild(a);
+  });
+  holder.appendChild(row);
+}
+
+function addActions(holder, content){
+  const acts = document.createElement('div');
+  acts.className = 'msg-actions';
+  const copy = document.createElement('button'); copy.textContent = 'Копировать';
+  copy.onclick = () => {
+    navigator.clipboard && navigator.clipboard.writeText(content).then(() => { copy.textContent = 'Скопировано'; setTimeout(() => copy.textContent = 'Копировать', 1200); }).catch(() => {});
+  };
+  acts.appendChild(copy);
+  holder.appendChild(acts);
+}
+
+/* ============================ search ============================ */
+function decodeDdg(href){
+  try {
+    if (href.startsWith('//')) href = 'https:' + href;
+    const u = new URL(href);
+    const q = u.searchParams.get('uddg');
+    return q ? decodeURIComponent(q) : href;
+  } catch(e) { return href; }
+}
+
+async function searchTavily(q){
+  const body = JSON.stringify({ query:q, max_results:6, search_depth:'advanced', include_answer:false });
+  const txt = await http('https://api.tavily.com/search', { 'Content-Type':'application/json', 'Authorization':'Bearer ' + S.tavily }, body);
+  const j = JSON.parse(txt);
+  return (j.results || []).map(r => ({ title:r.title, url:r.url, snippet:(r.content || '').slice(0, 900) }));
+}
+
+async function searchDdg(q){
+  const url = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q);
+  const txt = await http(url, { 'User-Agent':'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36' }, null);
+  const doc = new DOMParser().parseFromString(txt, 'text/html');
+  const out = [];
+  $$('.result', doc).slice(0, 6).forEach(el => {
+    const a = el.querySelector('.result__a');
+    const sn = el.querySelector('.result__snippet');
+    if (!a) return;
+    out.push({ title:a.textContent.trim(), url:decodeDdg(a.getAttribute('href') || ''), snippet:(sn ? sn.textContent.trim() : '').slice(0, 900) });
+  });
+  return out;
+}
+
+async function webSearch(q){
+  if (S.tavily) { try { const r = await searchTavily(q); if (r.length) return r; } catch(e) { console.warn('tavily failed', e); } }
+  return await searchDdg(q);
+}
+
+/* ============================ chat engine ============================ */
+function sysPrompt(sources){
+  let p = 'Ты — K0SADA, дружелюбный и точный ИИ-ассистент. Отвечай на русском языке, по делу, без воды. ' +
+          'Оформляй ответ аккуратно: заголовки, списки, короткие абзацы. Если уместно — используй markdown.';
+  if (sources && sources.length) {
+    p += '\n\nНиже результаты веб-поиска. Опирайся на них, если они релевантны, и ссылайся на источники в тексте в формате [1], [2]. Если информация в источниках противоречит вопросу — скажи об этом.\n\n';
+    p += sources.map((s, i) => '[' + (i+1) + '] ' + s.title + '\n' + s.url + '\n' + (s.snippet || '')).join('\n\n');
+  }
+  return p;
+}
+
+function buildMessages(sources){
+  const list = [{ role:'system', content: sysPrompt(sources) }];
+  HIST.slice(-14).forEach(m => { if (m.role === 'user' || m.role === 'assistant') list.push({ role:m.role, content:m.content }); });
+  return list;
+}
+
+async function send(){
+  const input = $('#input');
+  const text = input.value.trim();
+  if (!text || BUSY) return;
+  if (!S.apiKey) { switchTab('settings'); toast('Сначала вставь DeepSeek API key'); return; }
+  input.value = ''; autoGrow();
+  BUSY = true; setSendState(true);
+
+  HIST.push({ role:'user', content:text });
+  saveHist();
+  appendMsgEl('user', text);
+  emptyEl.classList.add('hidden');
+
+  const { holder, bubble } = appendMsgEl('assistant', '');
+  bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  scrollBottom(true);
+
+  let sources = [];
+  const useSearch = S.search && !/^\s*(напиши|сделай|переведи|код)/i.test(text);
+
+  try {
+    if (useSearch) {
+      $('#searchPill').classList.remove('hidden');
+      scrollBottom(true);
+      try { sources = await webSearch(text); } catch(e) { console.warn('search', e); }
+      $('#searchPill').classList.add('hidden');
+      if (sources.length) addSources(holder, sources);
+      bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    }
+
+    const messages = buildMessages(sources);
+    const body = JSON.stringify({ model:S.model, messages, stream:true, temperature:0.7, max_tokens:2048 });
+
+    let content = '', reasoning = '';
+    let rEl = null, rBody = null;
+
+    const paint = () => {
+      let html = '';
+      if (reasoning) {
+        if (!rEl) {
+          rEl = document.createElement('details');
+          rEl.className = 'reasoning';
+          rEl.innerHTML = '<summary>Размышления</summary><div class="rtext"></div>';
+          bubble.innerHTML = ''; bubble.appendChild(rEl);
+          rBody = rEl.querySelector('.rtext');
+        }
+        rBody.textContent = reasoning;
+      }
+      if (content) {
+        const div = document.createElement('div');
+        div.innerHTML = md(content);
+        bubble.innerHTML = '';
+        if (rEl) bubble.appendChild(rEl);
+        bubble.appendChild(div);
+      }
+      scrollBottom();
+    };
+
+    let raf = null;
+    const schedule = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = null; paint(); }); };
+
+    await new Promise((resolve, reject) => {
+      stream('https://api.deepseek.com/chat/completions',
+        { 'Content-Type':'application/json', 'Authorization':'Bearer ' + S.apiKey, 'Accept':'text/event-stream' },
+        body,
+        (line) => {
+          if (!line || !line.startsWith('data:')) return;
+          const data = line.slice(5).trim();
+          if (data === '[DONE]') return;
+          try {
+            const j = JSON.parse(data);
+            const d = (j.choices && j.choices[0] && j.choices[0].delta) || {};
+            if (d.reasoning_content) { reasoning += d.reasoning_content; schedule(); }
+            if (d.content) { content += d.content; schedule(); }
+          } catch(e) {}
+        },
+        (err) => err ? reject(err) : resolve()
+      );
+    });
+
+    paint();
+    if (!content && !reasoning) content = 'Пустой ответ. Попробуй ещё раз.';
+    bubble.innerHTML = (rEl ? rEl.outerHTML : '') + md(content);
+    addActions(holder, content);
+    HIST.push({ role:'assistant', content });
+    saveHist();
+  } catch (e) {
+    $('#searchPill').classList.add('hidden');
+    bubble.innerHTML = '<p style="color:var(--danger)">Ошибка: ' + esc(String(e.message || e)) + '</p>' +
+      '<p style="font-size:12.5px;color:var(--muted)">Проверь ключ DeepSeek и интернет. Ключ вводится в настройках.</p>';
+  } finally {
+    BUSY = false; setSendState(false); ABORT = null;
+  }
+}
+
+function setSendState(busy){
+  const b = $('#btnSend');
+  b.disabled = false;
+  b.innerHTML = busy
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  b.onclick = busy ? abortCurrent : send;
+}
+
+function abortCurrent(){
+  if (ABORT) { try{ ABORT(); }catch(e){} ABORT = null; }
+  BUSY = false; setSendState(false);
+}
+
+/* ============================ composer ============================ */
+function autoGrow(){
+  const t = $('#input');
+  t.style.height = 'auto';
+  t.style.height = Math.min(t.scrollHeight, 132) + 'px';
+}
+$('#input').addEventListener('input', autoGrow);
+$('#input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+});
+$('#btnSend').onclick = send;
+
+$('#btnSearch').onclick = () => {
+  S.search = !S.search; saveSettings(); syncSearchUI();
+};
+function syncSearchUI(){
+  $('#btnSearch').classList.toggle('on', S.search);
+  $('#searchHint').textContent = S.search ? (S.tavily ? 'поиск · Tavily' : 'поиск · DuckDuckGo') : 'поиск выключен';
+  $('#swSearch').classList.toggle('on', !!S.search);
+}
+$('#chips').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  $('#input').value = c.dataset.q; autoGrow(); $('#input').focus();
+});
+
+$('#btnNew').onclick = () => {
+  if (BUSY) abortCurrent();
+  HIST = []; saveHist(); renderAll(); toast('Новый чат');
+  switchTab('chat');
+};
+
+/* ============================ tabs ============================ */
+let currentTab = 'chat';
+function switchTab(tab){
+  currentTab = tab;
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  ['chat','games','settings'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== tab));
+  if (tab === 'settings') fillSettings();
+  if (tab === 'games') refreshBests();
+}
+$$('.tab').forEach(t => t.onclick = () => switchTab(t.dataset.tab));
+
+/* ============================ settings ============================ */
+function fillSettings(){
+  $('#apiKey').value = S.apiKey;
+  $('#tavilyKey').value = S.tavily;
+  $('#model').value = S.model;
+  $('#swSearch').classList.toggle('on', !!S.search);
+  $$('.theme').forEach(t => t.classList.toggle('sel', t.dataset.theme === S.theme));
+  $$('#modes button').forEach(b => b.classList.toggle('sel', b.dataset.mode === S.mode));
+}
+$('#apiKey').addEventListener('input', e => { S.apiKey = e.target.value.trim(); saveSettings(); });
+$('#tavilyKey').addEventListener('input', e => { S.tavily = e.target.value.trim(); saveSettings(); syncSearchUI(); });
+$('#model').addEventListener('change', e => { S.model = e.target.value; saveSettings(); syncModelChip(); });
+$('#swSearch').onclick = () => { S.search = !S.search; saveSettings(); syncSearchUI(); };
+$('#eyeKey').onclick = () => {
+  const i = $('#apiKey'); i.type = i.type === 'password' ? 'text' : 'password';
+};
+$('#themes').addEventListener('click', e => {
+  const t = e.target.closest('.theme'); if (!t) return;
+  S.theme = t.dataset.theme; saveSettings(); applyTheme(); fillSettings();
+});
+$('#modes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.mode = b.dataset.mode; saveSettings(); applyTheme(); fillSettings();
+});
+$('#btnClearChat').onclick = () => {
+  if (!confirm('Очистить историю чата?')) return;
+  HIST = []; saveHist(); renderAll(); toast('История очищена');
+};
+$('#btnClearAll').onclick = () => {
+  if (!confirm('Сбросить настройки и историю?')) return;
+  Object.assign(S, DEFAULTS); saveSettings(); HIST = []; saveHist();
+  applyTheme(); fillSettings(); syncSearchUI(); syncModelChip(); renderAll();
+  toast('Сброшено');
+};
+$('#btnCheckKey').onclick = async () => {
+  const el = $('#keyStatus');
+  if (!S.apiKey) { el.textContent = 'Сначала вставь ключ.'; return; }
+  el.textContent = 'Проверяю…';
+  try {
+    const txt = await http('https://api.deepseek.com/models', { 'Authorization':'Bearer ' + S.apiKey }, null);
+    const j = JSON.parse(txt);
+    const names = (j.data || []).map(m => m.id).join(', ');
+    el.innerHTML = '<span style="color:var(--ok)">Ключ работает.</span> Модели: ' + esc(names || 'ok');
+  } catch(e) {
+    el.innerHTML = '<span style="color:var(--danger)">Не сработало:</span> ' + esc(String(e.message || e));
+  }
+};
+function syncModelChip(){
+  $('#modelChip').textContent = S.model === 'deepseek-reasoner' ? 'DeepSeek Reasoner' : 'DeepSeek Chat';
+}
+
+/* ============================ toast ============================ */
+let toastEl = null;
+function toast(text){
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    Object.assign(toastEl.style, {
+      position:'fixed', left:'50%', bottom:'96px', transform:'translateX(-50%)',
+      background:'var(--surface3)', color:'var(--text)', padding:'9px 16px', borderRadius:'999px',
+      fontSize:'13px', zIndex:99, boxShadow:'var(--shadow)', transition:'opacity .25s', opacity:'0',
+      pointerEvents:'none', border:'1px solid var(--border)'
+    });
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = text;
+  toastEl.style.opacity = '1';
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(() => { toastEl.style.opacity = '0'; }, 1800);
+}
+
+/* ============================ games ============================ */
+const BEST = LS.get('k0.best', { snake:0, g2048:0, react:null });
+function saveBest(){ LS.set('k0.best', BEST); refreshBests(); }
+function refreshBests(){
+  $('#bestSnake').textContent = 'Рекорд: ' + (BEST.snake || 0);
+  $('#best2048').textContent = 'Рекорд: ' + (BEST.g2048 || 0);
+  $('#bestReact').textContent = 'Лучшее: ' + (BEST.react ? BEST.react + ' мс' : '—');
+}
+
+let gameCleanup = null;
+$('#gameBack').onclick = closeGame;
+function closeGame(){
+  if (gameCleanup) { try{ gameCleanup(); }catch(e){} gameCleanup = null; }
+  $('#gameOverlay').classList.add('hidden');
+  $('#gameBody').innerHTML = '';
+}
+$$('.game-card').forEach(c => c.onclick = () => openGame(c.dataset.game));
+
+function openGame(name){
+  const titles = { snake:'Змейка', g2048:'2048', react:'Реакция' };
+  $('#gameTitle').textContent = titles[name] || 'Игра';
+  $('#gameBody').innerHTML = '';
+  $('#gameOverlay').classList.remove('hidden');
+  if (name === 'snake') startSnake();
+  if (name === 'g2048') start2048();
+  if (name === 'react') startReact();
+}
+
+/* ---- snake ---- */
+function startSnake(){
+  const body = $('#gameBody');
+  body.innerHTML = `
+    <div class="game-stats"><div class="stat"><b id="snScore">0</b><span>Очки</span></div>
+    <div class="stat"><b id="snBest">${BEST.snake||0}</b><span>Рекорд</span></div></div>
+    <div style="position:relative;display:grid;place-items:center">
+      <canvas id="snakeCv" width="360" height="360"></canvas>
+      <div id="snOverlay" class="overlay-msg" style="position:absolute">
+        <h4>Змейка</h4><p>Свайпы или стрелки. Собирай точки.</p>
+        <button class="btn primary" id="snStart" style="margin:0">Играть</button>
+      </div>
+    </div>
+    <div class="dpad">
+      <div></div><button data-d="up">▲</button><div></div>
+      <button data-d="left">◀</button><button data-d="down">▼</button><button data-d="right">▶</button>
+    </div>`;
+  const cv = $('#snakeCv'), ctx = cv.getContext('2d');
+  const N = 18, cell = cv.width / N;
+  let snake, dir, nextDir, food, score, timer, alive;
+
+  function reset(){
+    snake = [{x:8,y:9},{x:7,y:9},{x:6,y:9}];
+    dir = {x:1,y:0}; nextDir = dir; food = randFood(); score = 0; alive = true;
+    $('#snScore').textContent = '0';
+  }
+  function randFood(){
+    while (true) {
+      const f = { x: Math.floor(Math.random()*N), y: Math.floor(Math.random()*N) };
+      if (!snake.some(s => s.x === f.x && s.y === f.y)) return f;
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#14141B';
+    ctx.fillRect(0,0,cv.width,cv.height);
+    const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#7C5CFF';
+    const acc2 = getComputedStyle(document.documentElement).getPropertyValue('--accent2').trim() || '#B15CFF';
+    ctx.fillStyle = acc2;
+    ctx.beginPath();
+    ctx.arc(food.x*cell+cell/2, food.y*cell+cell/2, cell*0.32, 0, Math.PI*2);
+    ctx.fill();
+    snake.forEach((s, i) => {
+      const g = ctx.createLinearGradient(s.x*cell, s.y*cell, (s.x+1)*cell, (s.y+1)*cell);
+      g.addColorStop(0, acc); g.addColorStop(1, acc2);
+      ctx.fillStyle = i === 0 ? acc : g;
+      ctx.globalAlpha = i === 0 ? 1 : Math.max(0.45, 1 - i*0.04);
+      roundRect(ctx, s.x*cell+1.5, s.y*cell+1.5, cell-3, cell-3, 5);
+      ctx.globalAlpha = 1;
+    });
+    if (!alive) {
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.fillStyle = '#fff'; ctx.font = '700 22px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Игра окончена', cv.width/2, cv.height/2 - 8);
+      ctx.font = '400 14px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ctx.fillText('Очки: ' + score, cv.width/2, cv.height/2 + 20);
+    }
+  }
+  function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); c.fill(); }
+  function tick(){
+    if (!alive) return;
+    dir = nextDir;
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N || snake.some((s,i) => i < snake.length-1 && s.x === head.x && s.y === head.y)) {
+      alive = false; clearInterval(timer);
+      if (score > BEST.snake) { BEST.snake = score; saveBest(); $('#snBest').textContent = score; }
+      draw(); return;
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      score += 10; $('#snScore').textContent = score; food = randFood();
+      if (score % 50 === 0) SPEED = Math.max(70, SPEED - 8);
+    } else snake.pop();
+    draw();
+  }
+  let SPEED = 140;
+  function setDir(d){
+    const map = { up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0} };
+    const n = map[d]; if (!n) return;
+    if (n.x === -dir.x && n.y === -dir.y) return;
+    nextDir = n;
+  }
+  let sx = 0, sy = 0;
+  const onTS = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
+  const onTE = e => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+    setDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  };
+  cv.addEventListener('touchstart', onTS, {passive:true});
+  cv.addEventListener('touchend', onTE, {passive:true});
+  body.querySelectorAll('.dpad button').forEach(b => b.onclick = () => setDir(b.dataset.d));
+  const onKey = e => {
+    const k = { ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right' }[e.key];
+    if (k) { e.preventDefault(); setDir(k); }
+  };
+  window.addEventListener('keydown', onKey);
+
+  $('#snStart').onclick = () => {
+    $('#snOverlay').classList.add('hidden');
+    reset(); draw();
+    clearInterval(timer); SPEED = 140; timer = setInterval(tick, SPEED);
+  };
+  gameCleanup = () => { clearInterval(timer); window.removeEventListener('keydown', onKey); };
+  reset(); draw();
+}
+
+/* ---- 2048 ---- */
+function start2048(){
+  const body = $('#gameBody');
+  body.innerHTML = `
+    <div class="game-stats"><div class="stat"><b id="gScore">0</b><span>Очки</span></div>
+    <div class="stat"><b id="gBest">${BEST.g2048||0}</b><span>Рекорд</span></div></div>
+    <div class="g2048" id="grid">
+      ${Array.from({length:16}).map(()=>'<div class="cell"></div>').join('')}
+      <div id="tiles"></div>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:14px"><button class="btn" id="gNew" style="width:auto;padding:10px 22px">Новая игра</button></div>`;
+  const wrap = $('#grid'), tilesEl = $('#tiles');
+  let grid, score, over, won, size = 0;
+  const style = getComputedStyle(wrap);
+
+  function newGame(){
+    grid = Array.from({length:4},()=>[0,0,0,0]); score = 0; over = false; won = false;
+    addTile(); addTile(); render();
+  }
+  function addTile(){
+    const empty = [];
+    for (let r=0;r<4;r++) for (let c=0;c<4;c++) if (!grid[r][c]) empty.push([r,c]);
+    if (!empty.length) return;
+    const [r,c] = empty[Math.floor(Math.random()*empty.length)];
+    grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+  }
+  function slide(row){
+    const a = row.filter(v => v);
+    for (let i=0;i<a.length-1;i++) if (a[i] === a[i+1]) { a[i]*=2; score += a[i]; a.splice(i+1,1); }
+    while (a.length < 4) a.push(0);
+    return a;
+  }
+  function move(dir){
+    if (over) return;
+    const before = JSON.stringify(grid);
+    for (let i=0;i<4;i++) {
+      let row;
+      if (dir === 'left') row = grid[i];
+      else if (dir === 'right') row = grid[i].slice().reverse();
+      else if (dir === 'up') row = grid.map(r => r[i]);
+      else row = grid.map(r => r[i]).reverse();
+      row = slide(row);
+      if (dir === 'left') grid[i] = row;
+      else if (dir === 'right') grid[i] = row.slice().reverse();
+      else if (dir === 'up') row.forEach((v,r) => grid[r][i] = v);
+      else row.reverse().forEach((v,r) => grid[r][i] = v);
+    }
+    if (JSON.stringify(grid) !== before) { addTile(); render(); }
+    if (grid.flat().includes(2048) && !won) { won = true; toast('2048! 🎉'); }
+    if (!grid.flat().includes(0) && !canMove()) { over = true; toast('Ходов больше нет'); }
+    if (score > BEST.g2048) { BEST.g2048 = score; saveBest(); $('#gBest').textContent = score; }
+  }
+  function canMove(){
+    for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+      if (c<3 && grid[r][c] === grid[r][c+1]) return true;
+      if (r<3 && grid[r][c] === grid[r+1][c]) return true;
+    }
+    return false;
+  }
+  function render(){
+    $('#gScore').textContent = score;
+    const w = wrap.clientWidth - 16, gap = 8, cell = (w - gap*3) / 4;
+    if (!size) size = cell;
+    tilesEl.innerHTML = '';
+    for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+      const v = grid[r][c]; if (!v) continue;
+      const d = document.createElement('div');
+      d.className = 'tile s' + Math.min(v, 2048);
+      d.textContent = v;
+      const fs = v >= 1024 ? 18 : v >= 128 ? 21 : 26;
+      Object.assign(d.style, {
+        width: cell + 'px', height: cell + 'px', fontSize: fs + 'px',
+        left: (8 + c*(cell+gap)) + 'px', top: (8 + r*(cell+gap)) + 'px'
+      });
+      tilesEl.appendChild(d);
+    }
+  }
+  let sx=0, sy=0;
+  wrap.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  wrap.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  }, {passive:true});
+  const onKey = e => {
+    const k = { ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right' }[e.key];
+    if (k) { e.preventDefault(); move(k); }
+  };
+  window.addEventListener('keydown', onKey);
+  const onResize = () => { try { render(); } catch(e){} };
+  window.addEventListener('resize', onResize);
+  $('#gNew').onclick = newGame;
+  gameCleanup = () => { window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); };
+  newGame();
+  setTimeout(render, 60);
+}
+
+/* ---- reaction ---- */
+function startReact(){
+  const body = $('#gameBody');
+  body.innerHTML = `
+    <div class="game-stats"><div class="stat"><b id="rTime">—</b><span>Время</span></div>
+    <div class="stat"><b id="rBest">${BEST.react?BEST.react+' мс':'—'}</b><span>Лучшее</span></div>
+    <div class="stat"><b id="rRound">0/5</b><span>Раунд</span></div></div>
+    <div class="react-zone" id="zone">
+      <div class="game-center" id="rStart"><div class="overlay-msg">
+        <h4>Реакция</h4><p>Нажми «Старт», жди зелёную цель и тапни по ней как можно быстрее. 5 раундов.</p>
+        <button class="btn primary" id="rStartBtn" style="margin:0">Старт</button>
+      </div></div>
+    </div>`;
+  const zone = $('#zone');
+  let round = 0, times = [], t0 = 0, active = false, timer = null;
+
+  function startRound(){
+    if (round >= 5) { finish(); return; }
+    active = false;
+    $('#rRound').textContent = round + '/5';
+    $('#rStart').innerHTML = '<div style="color:var(--muted);font-size:13px">Приготовься…</div>';
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const r = 64;
+      const x = r/2 + Math.random() * (zone.clientWidth - r);
+      const y = r/2 + Math.random() * (zone.clientHeight - r);
+      const t = document.createElement('div');
+      t.className = 'target';
+      t.style.left = x + 'px'; t.style.top = y + 'px';
+      t.onclick = (e) => {
+        e.stopPropagation();
+        if (!active) return;
+        const dt = Math.round(performance.now() - t0);
+        times.push(dt);
+        $('#rTime').textContent = dt + ' мс';
+        t.remove(); active = false; round++;
+        startRound();
+      };
+      zone.appendChild(t);
+      t0 = performance.now(); active = true;
+    }, 700 + Math.random() * 1400);
+  }
+  function finish(){
+    const avg = Math.round(times.reduce((a,b)=>a+b,0) / times.length);
+    const best = Math.min(...times);
+    if (!BEST.react || best < BEST.react) { BEST.react = best; saveBest(); }
+    $('#rBest').textContent = BEST.react + ' мс';
+    $('#rStart').innerHTML = '<div class="overlay-msg"><h4>Готово</h4><p>Среднее: ' + avg +
+      ' мс<br>Лучшее: ' + best + ' мс</p><button class="btn primary" id="rAgain" style="margin:0">Ещё раз</button></div>';
+    $('#rAgain').onclick = reset;
+  }
+  function reset(){
+    round = 0; times = []; zone.querySelectorAll('.target').forEach(t=>t.remove());
+    $('#rTime').textContent = '—';
+    startRound();
+  }
+  $('#rStartBtn').onclick = () => { $('#rStart').innerHTML=''; reset(); };
+  gameCleanup = () => { clearTimeout(timer); };
+}
+
+/* ============================ boot ============================ */
+function boot(){
+  applyTheme();
+  syncModelChip();
+  syncSearchUI();
+  fillSettings();
+  refreshBests();
+  renderAll();
+  if (HIST.length) scrollBottom(true);
+}
+
+document.addEventListener('deviceready', boot, false);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+</body>
+</html>
